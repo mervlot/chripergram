@@ -1,0 +1,9 @@
+# Keep the API, uploads and Socket.IO on the frontend's origin so the
+# HttpOnly refreshToken cookie is first-party and survives page reloads
+# even when browsers block third-party cookies.
+/api/*        https://chripergram.onrender.com/api/:splat   200
+/socket.io/*  https://chripergram.onrender.com/socket.io/:splat   200
+/uploads/*    https://chripergram.onrender.com/uploads/:splat   200
+
+# SPA fallback for client-side routes.
+/*            /index.html   200

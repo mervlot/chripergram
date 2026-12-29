@@ -360,6 +360,28 @@ automatically. Existing local files are left unchanged.
 
 ---
 
+## Deploying the frontend on Netlify with the API on Render
+
+`client/public/_redirects` proxies `/api/*`, `/socket.io/*`, and `/uploads/*`
+to the Render service. This makes the `HttpOnly` `refreshToken` cookie
+**first-party** on the Netlify origin, so sessions survive page reloads even
+where third-party cookies are blocked.
+
+1. Build the client with `VITE_API_URL` **unset / empty** (so `API_ORIGIN`
+   falls back to `window.location.origin`). If `VITE_API_URL` is set to the
+   Render URL, the cookie becomes third-party and users are logged out on
+   refresh.
+2. Deploy the `client/` directory to Netlify (`npm run build`, publish `dist`).
+3. On Render set `CLIENT_URL=https://<your-site>.netlify.app` and
+   `API_URL=https://<your-service>.onrender.com`.
+4. Verify `https://<your-site>.netlify.app/api/health` returns
+   `{"status":"ok"}` (not HTML).
+
+Note: Netlify proxy rewrites have a 26-second timeout; Socket.IO uses
+WebSockets when available and otherwise falls back to polling.
+
+---
+
 ## 📝 Notes & possible extensions
 
 - Media is stored on local disk under `server/uploads` during development.
