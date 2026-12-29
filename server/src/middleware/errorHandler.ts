@@ -42,8 +42,8 @@ export function errorHandler(
     });
   }
 
-  if (err instanceof Error) {
-    const databaseError = err as Error & { code?: string; meta?: { target?: string[] } };
+  if (err && typeof err === 'object') {
+    const databaseError = err as { code?: string; meta?: { target?: string[] } };
     if (databaseError.code === 'P2002') {
       const target = databaseError.meta?.target?.join(', ');
       return res

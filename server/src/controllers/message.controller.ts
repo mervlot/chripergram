@@ -24,7 +24,7 @@ export async function getMessages(req: Request, res: Response) {
 }
 
 export async function sendMessage(req: Request, res: Response) {
-  const files = (req.files ?? {}) as Record<string, Express.Multer.File[]>;
+  const files = (req.files ?? {}) as Record<string, any[]>;
   const pick = (field: string) => files[field]?.[0];
 
   const [imageUrl, audioUrl, videoNoteUrl, videoUrl] = await Promise.all([

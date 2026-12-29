@@ -61,16 +61,16 @@ const baseUpload = multer({
   },
 });
 
-function collectFiles(req: Request): Express.Multer.File[] {
-  const f = req.files as Express.Multer.File[] | Record<string, Express.Multer.File[]> | undefined;
-  const out: Express.Multer.File[] = [];
+function collectFiles(req: Request): any[] {
+  const f = req.files as any[] | Record<string, any[]> | undefined;
+  const out: any[] = [];
   if (Array.isArray(f)) out.push(...f);
   else if (f) for (const list of Object.values(f)) out.push(...list);
   if (req.file) out.push(req.file);
   return out;
 }
 
-async function readHead(file: Express.Multer.File, length = 32): Promise<Uint8Array> {
+async function readHead(file: any, length = 32): Promise<Uint8Array> {
   if (file.buffer) return file.buffer.subarray(0, length);
   if (!file.path) return new Uint8Array(0);
   const handle = await fs.promises.open(file.path, 'r');
@@ -83,9 +83,9 @@ async function readHead(file: Express.Multer.File, length = 32): Promise<Uint8Ar
   }
 }
 
-async function discardFiles(files: Express.Multer.File[]) {
+async function discardFiles(files: any[]) {
   await Promise.all(
-    files.map((f) => (f.path ? fs.promises.unlink(f.path).catch(() => undefined) : undefined)),
+    files.map((f: any) => (f.path ? fs.promises.unlink(f.path).catch(() => undefined) : undefined)),
   );
 }
 
@@ -164,7 +164,7 @@ function uploadToCloudinary(file: Express.Multer.File): Promise<UploadApiRespons
 
 // Stores an uploaded file permanently when Cloudinary is configured and
 // otherwise returns the URL of the local disk copy created by Multer.
-export async function storeUploadedFile(file: Express.Multer.File): Promise<string> {
+export async function storeUploadedFile(file: any): Promise<string> {
   if (env.cloudinary.enabled) {
     const result = await uploadToCloudinary(file);
     return result.secure_url;

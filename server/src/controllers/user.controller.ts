@@ -14,7 +14,7 @@ export async function suggestions(req: Request, res: Response) {
 
 export async function updateProfile(req: Request, res: Response) {
   // Avatar / banner may arrive as uploaded files alongside text fields.
-  const files = req.files as { [field: string]: Express.Multer.File[] } | undefined;
+  const files = req.files as { [field: string]: any[] } | undefined;
   const data: Record<string, unknown> = { ...req.body };
   const [avatarUrl, bannerUrl] = await Promise.all([
     files?.avatar?.[0] ? storeUploadedFile(files.avatar[0]) : undefined,
