@@ -1,3 +1,4 @@
+import fs from "fs";
 import path from "path";
 import express from "express";
 import helmet from "helmet";
@@ -97,13 +98,16 @@ export function createApp() {
   app.use("/api", notFoundHandler);
 
   // In production the React build is served from the same origin as the API.
-  // This keeps auth cookies, OAuth callbacks, and Socket.io straightforward.
+  // On split deploys (API on Render, frontend on Netlify) client/dist does not
+  // exist next to the server, so skip the SPA fallback instead of throwing an
+  // ENOENT 500 on every non-API request.
   if (env.isProd) {
     const clientDist = path.resolve(process.cwd(), "../client/dist");
-    app.use(express.static(clientDist));
-    app.get("*", (_req, res) =>
-      res.sendFile(path.join(clientDist, "index.html")),
-    );
+    const clientIndex = path.join(clientDist, "index.html");
+    if (fs.existsSync(clientIndex)) {
+      app.use(express.static(clientDist));
+      app.get("*", (_req, res) => res.sendFile(clientIndex));
+    }
   }
 
   app.use(notFoundHandler);
