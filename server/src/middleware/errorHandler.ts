@@ -1,6 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
 import { ZodError } from 'zod';
-import { MulterError } from 'multer';
 import { env } from '../config/env';
 import { ApiError } from '../utils/apiError';
 import { logDevelopmentError } from '../utils/devErrorLog';
@@ -22,12 +21,13 @@ export function errorHandler(
 
   // Upload limits raised by multer itself. Without this they fell through to
   // the generic 500 and users saw "Internal server error" for an oversize video.
-  if (err instanceof MulterError) {
-    if (err.code === 'LIMIT_FILE_SIZE') {
+  if (err && typeof err === 'object' && 'name' in err && (err as { name?: unknown }).name === 'MulterError') {
+    const multerErr = err as { code?: string };
+    if (multerErr.code === 'LIMIT_FILE_SIZE') {
       const mb = Math.round(env.upload.maxBytes / (1024 * 1024));
       return res.status(413).json({ error: { message: `File is too large. The limit is ${mb} MB.` } });
     }
-    if (err.code === 'LIMIT_UNEXPECTED_FILE') {
+    if (multerErr.code === 'LIMIT_UNEXPECTED_FILE') {
       return res.status(400).json({ error: { message: 'Unexpected file field in upload.' } });
     }
     return res.status(400).json({ error: { message: 'The upload could not be processed.' } });

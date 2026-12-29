@@ -12,9 +12,9 @@ function mediaTypeFromMime(mime: string): MediaType {
 }
 
 async function filesToMedia(req: Request): Promise<MediaInput[]> {
-  const files = (req.files as Express.Multer.File[] | undefined) ?? [];
+  const files = (req.files as any[] | undefined) ?? [];
   return Promise.all(
-    files.map(async (file) => ({
+    files.map(async (file: any) => ({
       url: await storeUploadedFile(file),
       type: mediaTypeFromMime(file.mimetype),
     })),

@@ -140,7 +140,7 @@ export const upload = {
   single: (name: string) => guarded(baseUpload.single(name)),
 };
 
-function uploadToCloudinary(file: Express.Multer.File): Promise<UploadApiResponse> {
+function uploadToCloudinary(file: any): Promise<UploadApiResponse> {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
